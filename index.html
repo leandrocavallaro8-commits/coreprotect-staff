@@ -24,6 +24,40 @@
       color: var(--text);
       font: 1rem/1.6 system-ui, sans-serif;
     }
+    body.locked { overflow: hidden; }
+    body.locked header,
+    body.locked main,
+    body.locked footer {
+      filter: blur(10px);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .gate {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      padding: 1.25rem;
+      background: rgba(10, 16, 14, .88);
+      backdrop-filter: blur(6px);
+    }
+    .gate[hidden] { display: none; }
+    .gate-card {
+      width: min(520px, 100%);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: .9rem;
+      padding: 1.5rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .65);
+    }
+    .gate-card h2 { margin: .25rem 0 .4rem; font-size: 1.65rem; }
+    .gate-form { display: grid; gap: .9rem; margin-top: 1rem; }
+    .gate-form label { display: grid; gap: .35rem; font-weight: 600; }
+    .gate-actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+    .gate-msg { margin: 0; font-size: .92rem; color: var(--warning); min-height: 1.4em; }
+
     .wrap { width: min(1120px, 92vw); margin-inline: auto; }
     header {
       padding: 3.5rem 0 2rem;
@@ -36,7 +70,16 @@
     h3 { margin-top: .5rem; }
     p { max-width: 76ch; }
     a { color: var(--accent); }
-    nav { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; }
+    nav { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; align-items: center; }
+    .session-badge {
+      margin-left: auto;
+      font-size: .88rem;
+      color: var(--muted);
+      background: #101a15;
+      border: 1px solid var(--border);
+      border-radius: .5rem;
+      padding: .25rem .65rem;
+    }
     section { margin: 3rem 0; }
     .kicker {
       color: var(--accent);
@@ -44,12 +87,6 @@
       letter-spacing: .13em;
       text-transform: uppercase;
       font-size: .8rem;
-    }
-    .notice {
-      border-left: 4px solid var(--warning);
-      padding: .8rem 1rem;
-      background: #282116;
-      border-radius: .35rem;
     }
     .contact-box {
       margin-top: 1.5rem;
@@ -64,11 +101,7 @@
       gap: 1rem;
     }
     .contact-box p { margin: 0; }
-    .contact-methods {
-      display: flex;
-      flex-wrap: wrap;
-      gap: .65rem;
-    }
+    .contact-methods { display: flex; flex-wrap: wrap; gap: .65rem; }
     .contact-pill {
       display: inline-flex;
       align-items: center;
@@ -116,12 +149,7 @@
       padding: .12em .3em;
       overflow-wrap: anywhere;
     }
-    .example {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: .5rem;
-    }
+    .example { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
     .example code { flex: 1 1 180px; }
     dt { margin-top: .8rem; font-weight: 700; }
     dd { margin-left: 0; color: var(--muted); }
@@ -146,13 +174,36 @@
       transition: opacity .2s ease, transform .2s ease;
       text-align: center;
     }
-    .toast.show {
-      opacity: 1;
-      transform: translate(-50%, 0);
-    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
   </style>
 </head>
-<body>
+<body class="locked">
+  <div id="staffGate" class="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <div class="gate-card">
+      <span class="kicker">Accesso Staff · Registro Wix</span>
+      <h2 id="gateTitle">Identificati prima di entrare</h2>
+      <p class="muted">Inserisci il tuo nome e il tuo ruolo da staffer. L'accesso verrà registrato nel database Wix.</p>
+      <form id="gateForm" class="gate-form">
+        <label>Nome staffer
+          <input id="staffName" name="staffName" type="text" required minlength="2" placeholder="Es. Leandro">
+        </label>
+        <label>Ruolo da staffer
+          <select id="staffRole" name="staffRole" required>
+            <option value="">Seleziona ruolo...</option>
+            <option value="Helper">Helper</option>
+            <option value="Moderatore">Moderatore</option>
+            <option value="Admin">Admin</option>
+            <option value="Owner">Owner</option>
+          </select>
+        </label>
+        <div class="gate-actions">
+          <button id="gateSubmit" type="submit">Registra e entra</button>
+        </div>
+        <p id="gateMsg" class="gate-msg" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+
   <header>
     <div class="wrap">
       <span class="kicker">Minecraft Java · Manuale per lo staff</span>
@@ -166,6 +217,7 @@
         <a href="#esempio">Esempio anti-grief</a>
         <a href="combinazioni.html">Combinazioni lookup/rollback →</a>
         <a href="#contatti">Contatta il creatore</a>
+        <span id="sessionBadge" class="session-badge">Staff: non autenticato</span>
       </nav>
     </div>
   </header>
@@ -173,12 +225,6 @@
   <main class="wrap">
     <section id="comandi">
       <h2>Comandi principali</h2>
-      <p>Il prefisso della guida è <code>/co</code>. Gli alias
-        <code>/core</code> e <code>/coreprotect</code> dipendono dai
-        permessi della tua installazione.</p>
-      <p class="notice"><strong>Prima di modificare il mondo:</strong>
-        controlla giocatore, tempo e raggio con un lookup, poi usa
-        <code>#preview</code>.</p>
 
       <div class="filters">
         <label>Cerca un comando principale
@@ -321,7 +367,74 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
-    // Comandi principali utilizzati sul server: [comando, categoria, descrizione, esempio].
+    // Sostituisci con il tuo endpoint HTTP Function Wix (es. https://tuosito.wixsite.com/.../_functions/logStaffAccess)
+    const WIX_STAFF_ENDPOINT = "";
+    const SESSION_KEY = "cp_staff_session_v1";
+
+    const gate = document.querySelector("#staffGate");
+    const gateForm = document.querySelector("#gateForm");
+    const gateMsg = document.querySelector("#gateMsg");
+    const sessionBadge = document.querySelector("#sessionBadge");
+
+    function unlockSite(session) {
+      document.body.classList.remove("locked");
+      gate.hidden = true;
+      sessionBadge.textContent = `Staff: ${session.staffName} (${session.staffRole})`;
+    }
+
+    async function logToWix(payload) {
+      if (!WIX_STAFF_ENDPOINT) {
+        return { simulated: true };
+      }
+      const res = await fetch(WIX_STAFF_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error("Errore di risposta dal database Wix");
+      return res.json().catch(() => ({ ok: true }));
+    }
+
+    const saved = sessionStorage.getItem(SESSION_KEY);
+    if (saved) {
+      try {
+        unlockSite(JSON.parse(saved));
+      } catch {
+        sessionStorage.removeItem(SESSION_KEY);
+      }
+    }
+
+    gateForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const staffName = gateForm.staffName.value.trim();
+      const staffRole = gateForm.staffRole.value.trim();
+      if (staffName.length < 2 || !staffRole) {
+        gateMsg.textContent = "Compila nome e ruolo da staffer.";
+        return;
+      }
+
+      const payload = {
+        staffName,
+        staffRole,
+        page: "index.html",
+        userAgent: navigator.userAgent,
+        accessedAt: new Date().toISOString()
+      };
+
+      gateMsg.textContent = "Verifica e registrazione su Wix in corso...";
+      try {
+        const result = await logToWix(payload);
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify(payload));
+        unlockSite(payload);
+        showToast(result.simulated
+          ? "Accesso sbloccato (configura WIX_STAFF_ENDPOINT per salvare su Wix)."
+          : "Accesso registrato su Wix.");
+      } catch (err) {
+        gateMsg.textContent = "Impossibile registrare l'accesso su Wix. Riprova.";
+      }
+    });
+
+    // Comandi principali utilizzati sul server
     const commands = [
       ["inspect", "Indagine",
         "In CoreProtect, /co inspect attiva o disattiva l’“ispettore” che mostra i dati di blocco in tempo reale",
@@ -354,9 +467,7 @@
       toast.textContent = message;
       toast.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.remove("show");
-      }, 2200);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
     }
 
     async function copyText(text, fallbackEl) {
