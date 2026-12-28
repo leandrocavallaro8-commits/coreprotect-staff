@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Guida italiana ai comandi principali di CoreProtect per Minecraft Java: inspect, near, lookup, restore, rollback e undo.">
+  <title>CoreProtect | Comandi principali</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0e1513;
+      --panel: #17221e;
+      --border: #35483f;
+      --text: #effcf5;
+      --muted: #bdd0c5;
+      --accent: #8df0af;
+      --warning: #ffce83;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 1rem; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 1rem/1.6 system-ui, sans-serif;
+    }
+    .wrap { width: min(1120px, 92vw); margin-inline: auto; }
+    header {
+      padding: 3.5rem 0 2rem;
+      background: linear-gradient(135deg, #1d4030, var(--bg) 75%);
+      border-bottom: 1px solid var(--border);
+    }
+    h1, h2, h3 { line-height: 1.2; }
+    h1 { font-size: clamp(2.8rem, 9vw, 6rem); margin: .25rem 0 .6rem; }
+    h2 { font-size: clamp(1.7rem, 4vw, 2.4rem); }
+    h3 { margin-top: .5rem; }
+    p { max-width: 76ch; }
+    a { color: var(--accent); }
+    nav { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; }
+    section { margin: 3rem 0; }
+    .kicker {
+      color: var(--accent);
+      font-weight: 750;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+      font-size: .8rem;
+    }
+    .notice {
+      border-left: 4px solid var(--warning);
+      padding: .8rem 1rem;
+      background: #282116;
+      border-radius: .35rem;
+    }
+    .contact-box {
+      margin-top: 1.5rem;
+      padding: 1rem 1.25rem;
+      background: var(--panel);
+      border: 1px dashed var(--border);
+      border-radius: .75rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .contact-box p { margin: 0; }
+    .contact-methods {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .65rem;
+    }
+    .contact-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      color: var(--accent);
+      background: #101a15;
+      border: 1px solid var(--border);
+      border-radius: .5rem;
+      padding: .45rem .85rem;
+      font-weight: 700;
+    }
+    .filters { display: flex; flex-wrap: wrap; gap: 1rem; }
+    .filters label { display: grid; gap: .3rem; flex: 1 1 240px; }
+    input, select, button {
+      font: inherit;
+      color: var(--text);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: .5rem;
+      padding: .55rem .75rem;
+      min-width: 0;
+    }
+    button { cursor: pointer; color: var(--accent); }
+    button:hover { background: #243a2e; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      gap: 1rem;
+    }
+    article, details {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: .75rem;
+      padding: 1rem;
+    }
+    details { margin-bottom: .7rem; }
+    summary { color: var(--accent); cursor: pointer; font-weight: 700; }
+    .tag { color: var(--accent); font-size: .85rem; }
+    .muted { color: var(--muted); }
+    code {
+      color: var(--accent);
+      background: #101a15;
+      border-radius: .25rem;
+      padding: .12em .3em;
+      overflow-wrap: anywhere;
+    }
+    .example {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .5rem;
+    }
+    .example code { flex: 1 1 180px; }
+    dt { margin-top: .8rem; font-weight: 700; }
+    dd { margin-left: 0; color: var(--muted); }
+    footer { border-top: 1px solid var(--border); padding: 1.5rem 0; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 1.5rem;
+      transform: translate(-50%, 16px);
+      z-index: 50;
+      max-width: min(92vw, 680px);
+      padding: .75rem 1.15rem;
+      border-radius: .75rem;
+      background: #162a20;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, .55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <span class="kicker">Minecraft Java · Manuale per lo staff</span>
+      <h1>CoreProtect</h1>
+      <p>Scopri chi ha modificato un blocco, consulta il registro del server
+        e ripara i danni usando i 6 comandi principali del nostro server.</p>
+      <nav aria-label="Indice">
+        <a href="#comandi">Comandi principali</a>
+        <a href="#parametri">Parametri</a>
+        <a href="#azioni">Azioni</a>
+        <a href="#esempio">Esempio anti-grief</a>
+        <a href="combinazioni.html">Combinazioni lookup/rollback →</a>
+        <a href="#contatti">Contatta il creatore</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="comandi">
+      <h2>Comandi principali</h2>
+      <p>Il prefisso della guida è <code>/co</code>. Gli alias
+        <code>/core</code> e <code>/coreprotect</code> dipendono dai
+        permessi della tua installazione.</p>
+      <p class="notice"><strong>Prima di modificare il mondo:</strong>
+        controlla giocatore, tempo e raggio con un lookup, poi usa
+        <code>#preview</code>.</p>
+
+      <div class="filters">
+        <label>Cerca un comando principale
+          <input id="search" type="search" placeholder="Es. rollback, bauli, lookup">
+        </label>
+        <label>Categoria
+          <select id="category">
+            <option value="">Tutte</option>
+            <option>Indagine</option>
+            <option>Riparazione</option>
+          </select>
+        </label>
+      </div>
+      <p id="count" class="muted" role="status"></p>
+      <div id="cards" class="grid"></div>
+      <noscript>Attiva JavaScript per visualizzare e cercare le schede dei comandi.</noscript>
+    </section>
+
+    <section id="parametri">
+      <h2>Parametri e hashtag</h2>
+      <p>I filtri principali sono condivisi da <code>lookup</code>,
+        <code>rollback</code> e <code>restore</code>. Non tutte le azioni
+        sono ripristinabili: per esempio, chat e accessi si consultano
+        nel registro.</p>
+
+      <details open>
+        <summary>Chi, quando e dove</summary>
+        <dl>
+          <dt><code>user:</code></dt>
+          <dd>Filtra per giocatore. Separa più nomi con una virgola:
+            <code>user:Alex,Steve</code>.</dd>
+          <dt><code>time:</code></dt>
+          <dd>Usa <code>w</code> per settimane, <code>d</code> per giorni,
+            <code>h</code> per ore, <code>m</code> per minuti e <code>s</code>
+            per secondi. Puoi combinarli (<code>time:5d2h</code>), usare
+            decimali (<code>time:2.5h</code>) o cercare tra due momenti
+            passati (<code>time:1h-2h</code>).</dd>
+          <dt><code>radius:</code></dt>
+          <dd><code>radius:20</code> limita la ricerca intorno a te;
+            <code>radius:#world_nether</code> seleziona un mondo;
+            <code>radius:#global</code> estende la ricerca a tutto il server.</dd>
+        </dl>
+      </details>
+
+      <details>
+        <summary>Azioni, materiali e testo</summary>
+        <dl>
+          <dt><code>action:</code></dt>
+          <dd>Seleziona il tipo di evento, per esempio
+            <code>action:-block</code> per i blocchi rotti.</dd>
+          <dt><code>include:</code> e <code>exclude:</code></dt>
+          <dd>Includono o escludono blocchi, oggetti o entità a
+            seconda dell'azione. Esempi: <code>include:stone,dirt</code>,
+            <code>exclude:air</code>, <code>action:kill include:zombie</code>.</dd>
+          <dt><code>filter:</code></dt>
+          <dd>Filtra per l'inizio del testo registrato in chat, comandi
+            o cartelli. <code>action:command filter:/ban,-/banlist</code> include i
+            comandi che iniziano con <code>/ban</code> ma non quelli che
+            iniziano con <code>/banlist</code>.</dd>
+        </dl>
+      </details>
+
+      <details>
+        <summary>Anteprime</summary>
+        <dl>
+          <dt><code>#preview</code></dt>
+          <dd>Mostra un'anteprima di rollback o restore senza confermare
+            l'intervento. Dove disponibili, usa <code>/co apply</code>
+            o <code>/co cancel</code>.</dd>
+        </dl>
+      </details>
+    </section>
+
+    <section id="azioni">
+      <h2>Azioni per il filtro <code>action:</code></h2>
+      <dl>
+        <dt><code>block</code> · <code>+block</code> · <code>-block</code></dt>
+        <dd>Blocchi piazzati o rotti, solo piazzati, solo rotti.</dd>
+        <dt><code>container</code> · <code>+container</code> · <code>-container</code></dt>
+        <dd>Movimenti nei contenitori, solo depositi, solo prelievi.</dd>
+        <dt><code>inventory</code> · <code>+inventory</code> · <code>-inventory</code></dt>
+        <dd>Movimenti negli inventari dei giocatori, solo aggiunte, solo rimozioni.</dd>
+        <dt><code>item</code> · <code>+item</code> · <code>-item</code></dt>
+        <dd>Movimenti di oggetti; <code>+</code> per raccolte o prelievi,
+          <code>-</code> per oggetti lasciati, lanciati o depositati.</dd>
+        <dt><code>session</code> · <code>+session</code> · <code>-session</code></dt>
+        <dd>Sessioni, solo accessi, solo disconnessioni.</dd>
+        <dt><code>chat</code> · <code>click</code> · <code>command</code></dt>
+        <dd>Messaggi in chat, interazioni dei giocatori, comandi eseguiti.</dd>
+        <dt><code>kill</code> · <code>spawn</code> · <code>sign</code> · <code>username</code></dt>
+        <dd>Uccisioni di entità, entità piazzate o generate da giocatori,
+          testo dei cartelli e cambi di nome utente.</dd>
+      </dl>
+      <p class="muted">Un lookup restituisce solo gli eventi effettivamente
+        registrati: contano la configurazione, la versione e la conservazione dei log.</p>
+    </section>
+
+    <section id="esempio">
+      <h2>Esempio: riparare una casa danneggiata</h2>
+      <p>Se Alex ha rotto dei blocchi nell'ultima ora, posizionati vicino
+        alla casa e limita l'intervento alla zona danneggiata.</p>
+      <ol>
+        <li>Controlla i blocchi rotti:
+          <code>/co lookup user:Alex time:1h radius:15 action:-block</code>.</li>
+        <li>Guarda l'anteprima dell'intervento:
+          <code>/co rollback user:Alex time:1h radius:15 action:-block #preview</code>.</li>
+        <li>Se l'anteprima è corretta, esegui lo stesso rollback senza
+          <code>#preview</code> (oppure <code>/co apply</code> dove disponibile),
+          mantenendo gli stessi filtri e la stessa posizione.</li>
+        <li>Controlla il risultato. Se l'ultimo intervento è sbagliato,
+          <code>/co undo</code> può invertirlo.</li>
+      </ol>
+    </section>
+
+    <section id="contatti">
+      <h2>Contatta il creatore di questa pagina</h2>
+      <div class="contact-box">
+        <p class="muted">Hai dubbi, segnalazioni o vuoi chiedere aiuto sui comandi? Scrivimi in DM.</p>
+        <div class="contact-methods">
+          <div class="contact-pill">
+            <span>Discord: <code>leandro0707</code></span>
+            <button type="button" data-copy="leandro0707">Copia</button>
+          </div>
+          <div class="contact-pill">
+            <span>Telegram: <code>@leandro0707</code></span>
+            <button type="button" data-copy="@leandro0707">Copia</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <a href="combinazioni.html">Combinazioni lookup/rollback</a> ·
+      Discord: <code>leandro0707</code> · Telegram: <code>@leandro0707</code>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // Comandi principali utilizzati sul server: [comando, categoria, descrizione, esempio].
+    const commands = [
+      ["inspect", "Indagine",
+        "In CoreProtect, /co inspect attiva o disattiva l’“ispettore” che mostra i dati di blocco in tempo reale",
+        "/co i"],
+      ["near", "Indagine",
+        "/co near mostra le ultime modifiche di blocchi, oggetti o azioni avvenute entro un raggio di 5 blocchi dal punto in cui ti trovi",
+        "/co near"],
+      ["lookup", "Indagine",
+        "/co lookup serve a cercare nella cronologia del server chi ha modificato blocchi o interagito con contenitori in una certa zona e in un certo periodo.",
+        "/co lookup action: <azione> time: <tempo> radius:<raggio> include:<inclusioni> exclude:<esclusioni>"],
+      ["restore", "Riparazione",
+        "/co restore annulla un rollback precedente: rimette il mondo nello stato che aveva prima del rollback.",
+        "/co restore user:Alex time:1h radius:20 #preview"],
+      ["rollback", "Riparazione",
+        "/co rollback annulla le modifiche registrate da CoreProtect, ad esempio ricostruendo blocchi distrutti o rimuovendo blocchi piazzati da un giocatore. Per sicurezza, usa prima #preview, così controlli cosa verrebbe modificato senza applicare davvero il rollback.",
+        "/co rollback action: <azione> time:<tempo> radius:<raggio> include:<inclusioni> exclude:<esclusioni>"],
+      ["undo", "Riparazione",
+        "/co undo annulla l’ultima operazione di /co rollback o /co restore, applicando automaticamente l’azione opposta.",
+        "/co undo"]
+    ];
+
+    const search = document.querySelector("#search");
+    const category = document.querySelector("#category");
+    const cards = document.querySelector("#cards");
+    const count = document.querySelector("#count");
+    const toast = document.querySelector("#toast");
+    let toastTimer = null;
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2200);
+    }
+
+    async function copyText(text, fallbackEl) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Copiato: " + text);
+      } catch {
+        const selection = window.getSelection();
+        if (selection && fallbackEl) {
+          const range = document.createRange();
+          range.selectNodeContents(fallbackEl);
+          selection.removeAllRanges();
+          selection.addRange(range);
+        }
+        showToast("Copia automatica non disponibile. Copia manualmente: " + text);
+      }
+    }
+
+    function element(tag, text, className) {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    }
+
+    function render() {
+      const terms = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+      const matches = commands.filter(([name, group, info, example]) => {
+        const text = ["/co " + name, group, info, example].join(" ").toLowerCase();
+        return (!category.value || group === category.value)
+          && terms.every(term => text.includes(term));
+      });
+
+      cards.replaceChildren();
+      count.textContent = matches.length
+        ? `${matches.length} ${matches.length === 1 ? "comando" : "comandi"} su ${commands.length}`
+        : "Nessun risultato. Prova un altro termine o scegli Tutte.";
+
+      for (const [name, group, info, example] of matches) {
+        const article = document.createElement("article");
+        article.append(element("span", group, "tag"));
+        article.append(element("h3", "/co " + name));
+        article.append(element("p", info));
+
+        if (example) {
+          const row = element("div", "", "example");
+          const code = element("code", example);
+          const button = element("button", "Copia");
+          button.type = "button";
+          button.setAttribute("aria-label", "Copia esempio per /co " + name);
+          button.addEventListener("click", () => copyText(example, code));
+          row.append(code, button);
+          article.append(row);
+        }
+        cards.append(article);
+      }
+    }
+
+    document.querySelectorAll("[data-copy]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const text = btn.getAttribute("data-copy");
+        const code = btn.parentElement?.querySelector("code");
+        copyText(text, code);
+      });
+    });
+
+    search.addEventListener("input", render);
+    category.addEventListener("change", render);
+    render();
+  </script>
+</body>
+</html>
