@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Tutte le combinazioni strutturali e per azione di /co lookup e /co rollback in CoreProtect, con spiegazione.">
+  <meta name="description" content="Tutte le combinazioni strutturali e per azione di /co lookup e /co rollback in CoreProtect, con spiegazione e generatore automatico.">
   <title>CoreProtect | Combinazioni lookup e rollback</title>
   <style>
     :root {
@@ -50,6 +50,52 @@
       border-radius: .35rem;
       margin: 1.2rem 0;
     }
+    .builder {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: .85rem;
+      padding: 1.15rem 1.25rem;
+      margin: 1.5rem 0 1rem;
+    }
+    .builder h2 { margin-top: 0; font-size: 1.35rem; }
+    .builder-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: .85rem;
+      margin-top: .75rem;
+    }
+    .builder label { display: grid; gap: .3rem; font-size: .92rem; }
+    .builder-check {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      align-self: end;
+      padding: .55rem .75rem;
+      background: #101a15;
+      border: 1px solid var(--border);
+      border-radius: .5rem;
+      cursor: pointer;
+    }
+    .builder-check input { margin: 0; width: auto; }
+    .builder-output {
+      margin-top: 1rem;
+      padding: .8rem .95rem;
+      background: #101a15;
+      border: 1px solid var(--border);
+      border-radius: .65rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+    }
+    .builder-output code {
+      background: transparent;
+      padding: 0;
+      font-size: 1rem;
+      flex: 1 1 360px;
+    }
+    .builder-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
     .filters { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1.5rem 0 .5rem; }
     .filters label { display: grid; gap: .3rem; flex: 1 1 220px; }
     input, select, button {
@@ -166,6 +212,7 @@
         <code>/co lookup</code> e <code>/co rollback</code>, con cosa fa ciascuna.</p>
       <nav aria-label="Indice">
         <a href="index.html">← Comandi principali</a>
+        <a href="#generatore">Generatore comando</a>
         <a href="#strutturali">Combinazioni filtri (64)</a>
         <a href="#azioni">Combinazioni per azione (44)</a>
         <a href="#contatti">Contatta il creatore</a>
@@ -175,8 +222,52 @@
 
   <main class="wrap">
     <p class="notice"><strong>Nota:</strong> le combinazioni con tutti i valori concreti
-      (blocchi, giocatori, tempi, raggi) sono innumerevoli; qui trovi tutte le combinazioni
-      di parametri (2⁵ = 32 per comando) e tutte le azioni elencate nella guida.</p>
+      (blocchi, giocatori, tempi, raggi) sono innumerevoli; qui trovi il generatore automatico,
+      tutte le combinazioni di parametri (2⁵ = 32 per comando) e tutte le azioni elencate nella guida.</p>
+
+    <section id="generatore" class="builder" aria-label="Generatore automatico di comandi">
+      <h2>Generatore automatico di comandi</h2>
+      <p class="muted">Compila solo i campi che ti servono: il comando si aggiorna in tempo reale.</p>
+      <div class="builder-grid">
+        <label>Comando
+          <select id="genCmd">
+            <option value="lookup">/co lookup</option>
+            <option value="rollback">/co rollback</option>
+          </select>
+        </label>
+        <label>Giocatore (<code>user:</code>)
+          <input id="genUser" type="text" placeholder="Es. Alex,Steve">
+        </label>
+        <label>Azione (<code>action:</code>)
+          <select id="genAction">
+            <option value="">Qualsiasi</option>
+          </select>
+        </label>
+        <label>Tempo (<code>time:</code>)
+          <input id="genTime" type="text" placeholder="Es. 1h, 30m, 2d">
+        </label>
+        <label>Raggio (<code>radius:</code>)
+          <input id="genRadius" type="text" placeholder="Es. 15, #global">
+        </label>
+        <label>Includi (<code>include:</code>)
+          <input id="genInclude" type="text" placeholder="Es. diamond_ore,chest">
+        </label>
+        <label>Escludi (<code>exclude:</code>)
+          <input id="genExclude" type="text" placeholder="Es. air,stone">
+        </label>
+        <label class="builder-check">
+          <input id="genPreview" type="checkbox">
+          <span>Aggiungi <code>#preview</code></span>
+        </label>
+      </div>
+      <div class="builder-output">
+        <code id="genOutput">/co lookup</code>
+        <div class="builder-actions">
+          <button id="genCopy" type="button">Copia comando</button>
+          <button id="genReset" type="button">Pulisci</button>
+        </div>
+      </div>
+    </section>
 
     <div class="filters">
       <label>Cerca combinazione o effetto
@@ -307,6 +398,70 @@
     }
 
     const ALL = [...buildStructural(), ...buildActions()];
+
+    const genCmd = document.querySelector("#genCmd");
+    const genUser = document.querySelector("#genUser");
+    const genAction = document.querySelector("#genAction");
+    const genTime = document.querySelector("#genTime");
+    const genRadius = document.querySelector("#genRadius");
+    const genInclude = document.querySelector("#genInclude");
+    const genExclude = document.querySelector("#genExclude");
+    const genPreview = document.querySelector("#genPreview");
+    const genOutput = document.querySelector("#genOutput");
+    const genCopy = document.querySelector("#genCopy");
+    const genReset = document.querySelector("#genReset");
+
+    for (const [act, actDesc] of ACTIONS) {
+      const opt = document.createElement("option");
+      opt.value = act;
+      opt.textContent = `${act} — ${actDesc}`;
+      if (act === "-block") opt.selected = true;
+      genAction.append(opt);
+    }
+
+    function cleanParam(val) {
+      return val.trim().replace(/\s+/g, "");
+    }
+
+    function updateGenerator() {
+      const parts = [`/co ${genCmd.value}`];
+      const user = cleanParam(genUser.value);
+      const action = genAction.value;
+      const time = cleanParam(genTime.value);
+      const radius = cleanParam(genRadius.value);
+      const include = cleanParam(genInclude.value);
+      const exclude = cleanParam(genExclude.value);
+
+      if (user) parts.push(`user:${user}`);
+      if (action) parts.push(`action:${action}`);
+      if (time) parts.push(`time:${time}`);
+      if (radius) parts.push(`radius:${radius}`);
+      if (include) parts.push(`include:${include}`);
+      if (exclude) parts.push(`exclude:${exclude}`);
+      if (genPreview.checked) parts.push("#preview");
+
+      genOutput.textContent = parts.join(" ");
+    }
+
+    for (const el of [genCmd, genUser, genAction, genTime, genRadius, genInclude, genExclude, genPreview]) {
+      el.addEventListener("input", updateGenerator);
+      el.addEventListener("change", updateGenerator);
+    }
+
+    genCopy.addEventListener("click", () => copyText(genOutput.textContent, genOutput));
+    genReset.addEventListener("click", () => {
+      genCmd.value = "lookup";
+      genUser.value = "";
+      genAction.value = "";
+      genTime.value = "";
+      genRadius.value = "";
+      genInclude.value = "";
+      genExclude.value = "";
+      genPreview.checked = false;
+      updateGenerator();
+    });
+
+    updateGenerator();
 
     const search = document.querySelector("#search");
     const cmdFilter = document.querySelector("#cmdFilter");
