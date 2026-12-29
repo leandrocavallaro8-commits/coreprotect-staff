@@ -23,6 +23,7 @@
     }
     .wrap { width: min(760px, 92vw); margin: 2.5rem auto; }
     a { color: var(--accent); }
+    nav { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; }
     h1 { margin: .3rem 0 .5rem; font-size: clamp(1.8rem, 5vw, 2.6rem); }
     .muted { color: var(--muted); }
     .card {
@@ -80,7 +81,10 @@
 </head>
 <body>
   <main class="wrap">
-    <nav><a href="index.html">← Torna ai comandi principali</a></nav>
+    <nav>
+      <a href="index.html">← Comandi principali</a>
+      <a href="combinazioni.html">Combinazioni lookup/rollback →</a>
+    </nav>
     <h1>Generatore comandi CoreProtect</h1>
     <p class="muted">Compila solo quello che ti serve e copia il comando pronto per Minecraft.</p>
 
