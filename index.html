@@ -269,23 +269,6 @@
         registrati: contano la configurazione, la versione e la conservazione dei log.</p>
     </section>
 
-    <section id="esempio">
-      <h2>Esempio: riparare una casa danneggiata</h2>
-      <p>Se Alex ha rotto dei blocchi nell'ultima ora, posizionati vicino
-        alla casa e limita l'intervento alla zona danneggiata.</p>
-      <ol>
-        <li>Controlla i blocchi rotti:
-          <code>/co lookup user:Alex time:1h radius:15 action:-block</code>.</li>
-        <li>Guarda l'anteprima dell'intervento:
-          <code>/co rollback user:Alex time:1h radius:15 action:-block #preview</code>.</li>
-        <li>Se l'anteprima è corretta, esegui lo stesso rollback senza
-          <code>#preview</code> (oppure <code>/co apply</code> dove disponibile),
-          mantenendo gli stessi filtri e la stessa posizione.</li>
-        <li>Controlla il risultato. Se l'ultimo intervento è sbagliato,
-          <code>/co undo</code> può invertirlo.</li>
-      </ol>
-    </section>
-
     <section id="contatti">
       <h2>Contatta il creatore di questa pagina</h2>
       <div class="contact-box">
