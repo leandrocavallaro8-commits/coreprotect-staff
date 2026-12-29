@@ -180,8 +180,8 @@
         <label>Categoria
           <select id="category">
             <option value="">Tutte</option>
-            <option>Indagine</option>
-            <option>Riparazione</option>
+            <option>Inspection</option>
+            <option>Rollback</option>
           </select>
         </label>
       </div>
@@ -265,8 +265,6 @@
         <dd>Uccisioni di entità, entità piazzate o generate da giocatori,
           testo dei cartelli e cambi di nome utente.</dd>
       </dl>
-      <p class="muted">Un lookup restituisce solo gli eventi effettivamente
-        registrati: contano la configurazione, la versione e la conservazione dei log.</p>
     </section>
 
     <section id="contatti">
@@ -300,22 +298,22 @@
   <script>
     // Comandi principali utilizzati sul server
     const commands = [
-      ["inspect", "Indagine",
+      ["inspect", "Inspection",
         "In CoreProtect, /co inspect attiva o disattiva l’“ispettore” che mostra i dati di blocco in tempo reale",
         "/co i"],
-      ["near", "Indagine",
+      ["near", "Inspection",
         "/co near mostra le ultime modifiche di blocchi, oggetti o azioni avvenute entro un raggio di 5 blocchi dal punto in cui ti trovi",
         "/co near"],
-      ["lookup", "Indagine",
+      ["lookup", "Inspection",
         "/co lookup serve a cercare nella cronologia del server chi ha modificato blocchi o interagito con contenitori in una certa zona e in un certo periodo.",
         "/co lookup action: <azione> time: <tempo> radius:<raggio> include:<inclusioni> exclude:<esclusioni>"],
-      ["restore", "Riparazione",
+      ["restore", "Rollback",
         "/co restore annulla un rollback precedente: rimette il mondo nello stato che aveva prima del rollback.",
         "/co restore user:Alex time:1h radius:20 #preview"],
-      ["rollback", "Riparazione",
+      ["rollback", "Rollback",
         "/co rollback annulla le modifiche registrate da CoreProtect, ad esempio ricostruendo blocchi distrutti o rimuovendo blocchi piazzati da un giocatore. Per sicurezza, usa prima #preview, così controlli cosa verrebbe modificato senza applicare davvero il rollback.",
         "/co rollback action: <azione> time:<tempo> radius:<raggio> include:<inclusioni> exclude:<esclusioni>"],
-      ["undo", "Riparazione",
+      ["undo", "Rollback",
         "/co undo annulla l’ultima operazione di /co rollback o /co restore, applicando automaticamente l’azione opposta.",
         "/co undo"]
     ];
