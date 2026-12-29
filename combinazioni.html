@@ -1,570 +1,829 @@
 <!doctype html>
+
 <html lang="it">
+
 <head>
+
   <meta charset="utf-8">
+
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Tutte le combinazioni strutturali e per azione di /co lookup e /co rollback in CoreProtect, con spiegazione e generatore automatico.">
+
+  <meta name="description" content="Tutte le combinazioni strutturali e per azione di /co lookup e /co rollback in CoreProtect, con spiegazione.">
+
   <title>CoreProtect | Combinazioni lookup e rollback</title>
+
   <style>
+
     :root {
+
       color-scheme: dark;
+
       --bg: #0e1513;
+
       --panel: #17221e;
+
       --border: #35483f;
+
       --text: #effcf5;
+
       --muted: #bdd0c5;
+
       --accent: #8df0af;
+
       --warning: #ffce83;
+
     }
+
     * { box-sizing: border-box; }
+
     html { scroll-padding-top: 1rem; }
+
     body {
+
       margin: 0;
+
       background: var(--bg);
+
       color: var(--text);
+
       font: 1rem/1.6 system-ui, sans-serif;
+
     }
+
     .wrap { width: min(1120px, 92vw); margin-inline: auto; }
+
     header {
+
       padding: 3rem 0 2rem;
+
       background: linear-gradient(135deg, #1d4030, var(--bg) 75%);
+
       border-bottom: 1px solid var(--border);
+
     }
+
     h1, h2, h3 { line-height: 1.2; }
+
     h1 { font-size: clamp(2.1rem, 6.5vw, 4rem); margin: .25rem 0 .6rem; }
+
     h2 { font-size: clamp(1.5rem, 3.5vw, 2.1rem); margin-top: 2.4rem; }
+
     p { max-width: 78ch; }
+
     a { color: var(--accent); }
+
     nav { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; }
+
     .kicker {
+
       color: var(--accent);
+
       font-weight: 750;
+
       letter-spacing: .13em;
+
       text-transform: uppercase;
+
       font-size: .8rem;
+
     }
+
     .notice {
+
       border-left: 4px solid var(--warning);
+
       padding: .8rem 1rem;
+
       background: #282116;
+
       border-radius: .35rem;
+
       margin: 1.2rem 0;
+
     }
-    .builder {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: .85rem;
-      padding: 1.15rem 1.25rem;
-      margin: 1.5rem 0 1rem;
-    }
-    .builder h2 { margin-top: 0; font-size: 1.35rem; }
-    .builder-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: .85rem;
-      margin-top: .75rem;
-    }
-    .builder label { display: grid; gap: .3rem; font-size: .92rem; }
-    .builder-check {
-      display: flex;
-      align-items: center;
-      gap: .5rem;
-      align-self: end;
-      padding: .55rem .75rem;
-      background: #101a15;
-      border: 1px solid var(--border);
-      border-radius: .5rem;
-      cursor: pointer;
-    }
-    .builder-check input { margin: 0; width: auto; }
-    .builder-output {
-      margin-top: 1rem;
-      padding: .8rem .95rem;
-      background: #101a15;
-      border: 1px solid var(--border);
-      border-radius: .65rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: .75rem;
-    }
-    .builder-output code {
-      background: transparent;
-      padding: 0;
-      font-size: 1rem;
-      flex: 1 1 360px;
-    }
-    .builder-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+
     .filters { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1.5rem 0 .5rem; }
+
     .filters label { display: grid; gap: .3rem; flex: 1 1 220px; }
+
     input, select, button {
+
       font: inherit;
+
       color: var(--text);
+
       background: var(--panel);
+
       border: 1px solid var(--border);
+
       border-radius: .5rem;
+
       padding: .55rem .75rem;
+
       min-width: 0;
+
     }
+
     button { cursor: pointer; color: var(--accent); white-space: nowrap; }
+
     button:hover { background: #243a2e; }
+
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
     .muted { color: var(--muted); }
+
     .list { display: grid; gap: .65rem; margin: 1rem 0 2.5rem; }
+
     .row {
+
       background: var(--panel);
+
       border: 1px solid var(--border);
+
       border-radius: .7rem;
+
       padding: .85rem 1rem;
+
       display: flex;
+
       flex-wrap: wrap;
+
       align-items: center;
+
       justify-content: space-between;
+
       gap: .65rem 1rem;
+
     }
+
     .cmd-box {
+
       display: flex;
+
       flex-wrap: wrap;
+
       align-items: center;
+
       gap: .5rem;
+
       flex: 1 1 420px;
+
     }
+
     .badge {
+
       font-size: .78rem;
+
       color: var(--accent);
+
       border: 1px solid var(--border);
+
       background: #101a15;
+
       border-radius: .4rem;
+
       padding: .12rem .45rem;
+
     }
+
     code {
+
       color: var(--accent);
+
       background: #101a15;
+
       border-radius: .25rem;
+
       padding: .15em .35em;
+
       overflow-wrap: anywhere;
+
     }
+
     .desc {
+
       margin: 0;
+
       color: var(--muted);
+
       font-size: .94rem;
+
       flex: 1 1 320px;
+
     }
+
     .contact-box {
+
       margin-top: 1rem;
+
       padding: 1rem 1.25rem;
+
       background: var(--panel);
+
       border: 1px dashed var(--border);
+
       border-radius: .75rem;
+
       display: flex;
+
       flex-wrap: wrap;
+
       align-items: center;
+
       justify-content: space-between;
+
       gap: 1rem;
+
     }
+
     .contact-box p { margin: 0; }
+
     .contact-methods {
+
       display: flex;
+
       flex-wrap: wrap;
+
       gap: .65rem;
+
     }
+
     .contact-pill {
+
       display: inline-flex;
+
       align-items: center;
+
       gap: .5rem;
+
       color: var(--accent);
+
       background: #101a15;
+
       border: 1px solid var(--border);
+
       border-radius: .5rem;
+
       padding: .45rem .85rem;
+
       font-weight: 700;
+
     }
+
     footer { border-top: 1px solid var(--border); padding: 1.5rem 0; margin-top: 2rem; }
+
     .toast {
+
       position: fixed;
+
       left: 50%;
+
       bottom: 1.5rem;
+
       transform: translate(-50%, 16px);
+
       z-index: 50;
+
       max-width: min(92vw, 680px);
+
       padding: .75rem 1.15rem;
+
       border-radius: .75rem;
+
       background: #162a20;
+
       border: 1px solid var(--accent);
+
       color: var(--text);
+
       font-weight: 600;
+
       box-shadow: 0 12px 32px rgba(0, 0, 0, .55);
+
       opacity: 0;
+
       pointer-events: none;
+
       transition: opacity .2s ease, transform .2s ease;
+
       text-align: center;
+
     }
+
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
   </style>
+
 </head>
+
 <body>
+
   <header>
+
     <div class="wrap">
+
       <span class="kicker">CoreProtect · Schemario completo</span>
+
       <h1>Combinazioni di lookup e rollback</h1>
+
       <p>Tutte le combinazioni strutturali di filtri e le varianti per azione di
+
         <code>/co lookup</code> e <code>/co rollback</code>, con cosa fa ciascuna.</p>
+
       <nav aria-label="Indice">
+
         <a href="index.html">← Comandi principali</a>
-        <a href="#generatore">Generatore comando</a>
+
         <a href="#strutturali">Combinazioni filtri (64)</a>
+
         <a href="#azioni">Combinazioni per azione (44)</a>
+
         <a href="#contatti">Contatta il creatore</a>
+
       </nav>
+
     </div>
+
   </header>
 
-  <main class="wrap">
-    <p class="notice"><strong>Nota:</strong> le combinazioni con tutti i valori concreti
-      (blocchi, giocatori, tempi, raggi) sono innumerevoli; qui trovi il generatore automatico,
-      tutte le combinazioni di parametri (2⁵ = 32 per comando) e tutte le azioni elencate nella guida.</p>
+ 
 
-    <section id="generatore" class="builder" aria-label="Generatore automatico di comandi">
-      <h2>Generatore automatico di comandi</h2>
-      <p class="muted">Compila solo i campi che ti servono: il comando si aggiorna in tempo reale.</p>
-      <div class="builder-grid">
-        <label>Comando
-          <select id="genCmd">
-            <option value="lookup">/co lookup</option>
-            <option value="rollback">/co rollback</option>
-          </select>
-        </label>
-        <label>Giocatore (<code>user:</code>)
-          <input id="genUser" type="text" placeholder="Es. Alex,Steve">
-        </label>
-        <label>Azione (<code>action:</code>)
-          <select id="genAction">
-            <option value="">Qualsiasi</option>
-          </select>
-        </label>
-        <label>Tempo (<code>time:</code>)
-          <input id="genTime" type="text" placeholder="Es. 1h, 30m, 2d">
-        </label>
-        <label>Raggio (<code>radius:</code>)
-          <input id="genRadius" type="text" placeholder="Es. 15, #global">
-        </label>
-        <label>Includi (<code>include:</code>)
-          <input id="genInclude" type="text" placeholder="Es. diamond_ore,chest">
-        </label>
-        <label>Escludi (<code>exclude:</code>)
-          <input id="genExclude" type="text" placeholder="Es. air,stone">
-        </label>
-        <label class="builder-check">
-          <input id="genPreview" type="checkbox">
-          <span>Aggiungi <code>#preview</code></span>
-        </label>
-      </div>
-      <div class="builder-output">
-        <code id="genOutput">/co lookup</code>
-        <div class="builder-actions">
-          <button id="genCopy" type="button">Copia comando</button>
-          <button id="genReset" type="button">Pulisci</button>
-        </div>
-      </div>
-    </section>
+  <main class="wrap">
+
+    <p class="notice"><strong>Nota:</strong> le combinazioni con tutti i valori concreti
+
+      (blocchi, giocatori, tempi, raggi) sono innumerevoli; qui trovi tutte le combinazioni
+
+      di parametri (2⁵ = 32 per comando) e tutte le azioni elencate nella guida.</p>
+
+ 
 
     <div class="filters">
+
       <label>Cerca combinazione o effetto
+
         <input id="search" type="search" placeholder="Es. container, preview, radius, kill">
+
       </label>
+
       <label>Comando
+
         <select id="cmdFilter">
+
           <option value="">Tutti</option>
+
           <option value="lookup">/co lookup</option>
+
           <option value="rollback">/co rollback</option>
+
         </select>
+
       </label>
+
       <label>Tipo di elenco
+
         <select id="kindFilter">
+
           <option value="">Tutti</option>
+
           <option value="strutturale">Strutturali (filtri)</option>
+
           <option value="azione">Per azione</option>
+
         </select>
+
       </label>
+
     </div>
+
     <p id="count" class="muted" role="status"></p>
 
+ 
+
     <h2 id="strutturali">Combinazioni strutturali di parametri</h2>
+
     <div id="list-strutturali" class="list"></div>
 
+ 
+
     <h2 id="azioni">Combinazioni per azione</h2>
+
     <div id="list-azioni" class="list"></div>
 
+ 
+
     <section id="contatti">
+
       <h2>Contatta il creatore di questa pagina</h2>
+
       <div class="contact-box">
+
         <p class="muted">Hai dubbi, segnalazioni o vuoi chiedere aiuto sulle combinazioni? Scrivimi in DM.</p>
+
         <div class="contact-methods">
+
           <div class="contact-pill">
+
             <span>Discord: <code>leandro0707</code></span>
+
             <button type="button" data-copy="leandro0707">Copia</button>
+
           </div>
+
           <div class="contact-pill">
+
             <span>Telegram: <code>@leandro0707</code></span>
+
             <button type="button" data-copy="@leandro0707">Copia</button>
+
           </div>
+
         </div>
+
       </div>
+
     </section>
+
   </main>
 
+ 
+
   <footer>
+
     <div class="wrap">
+
       <a href="index.html">← Torna ai comandi principali</a> ·
+
       Discord: <code>leandro0707</code> · Telegram: <code>@leandro0707</code>
+
     </div>
+
   </footer>
+
+ 
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+ 
+
   <script>
+
     const FILTERS = [
+
       { key: "action", text: "action: <azione>", label: "azione" },
+
       { key: "time", text: "time: <tempo>", label: "finestra temporale" },
+
       { key: "radius", text: "radius:<raggio>", label: "raggio o area" },
+
       { key: "include", text: "include:<inclusioni>", label: "tipi inclusi" },
+
       { key: "exclude", text: "exclude:<esclusioni>", label: "tipi esclusi" }
+
     ];
+
+ 
 
     const ACTIONS = [
+
       ["block", "blocchi piazzati o rotti"],
+
       ["+block", "solo blocchi piazzati"],
+
       ["-block", "solo blocchi rotti"],
+
       ["container", "movimenti nei contenitori (depositi e prelievi)"],
+
       ["+container", "solo depositi nei contenitori"],
+
       ["-container", "solo prelievi dai contenitori"],
+
       ["inventory", "movimenti negli inventari dei giocatori"],
+
       ["+inventory", "solo oggetti aggiunti agli inventari"],
+
       ["-inventory", "solo oggetti rimossi dagli inventari"],
+
       ["item", "movimenti di oggetti (raccolte, prelievi, lanci, depositi)"],
+
       ["+item", "solo oggetti raccolti o prelevati"],
+
       ["-item", "solo oggetti lasciati, lanciati o depositati"],
+
       ["session", "sessioni di gioco (accessi e disconnessioni)"],
+
       ["+session", "solo accessi al server"],
+
       ["-session", "solo disconnessioni dal server"],
+
       ["chat", "messaggi inviati in chat"],
+
       ["click", "interazioni e clic dei giocatori"],
+
       ["command", "comandi eseguiti"],
+
       ["kill", "uccisioni di entità"],
+
       ["spawn", "entità piazzate o generate"],
+
       ["sign", "testi scritti sui cartelli"],
+
       ["username", "cambi di nome utente"]
+
     ];
 
+ 
+
     function buildStructural() {
+
       const items = [];
+
       for (const cmd of ["lookup", "rollback"]) {
+
         const verb = cmd === "lookup"
+
           ? "Consulta il registro"
+
           : "Annulla le modifiche registrate";
+
         for (let mask = 0; mask < 32; mask++) {
+
           const active = FILTERS.filter((_, i) => (mask & (1 << (4 - i))) !== 0);
+
           const cmdStr = active.length
+
             ? `/co ${cmd} ${active.map(f => f.text).join(" ")}`
+
             : `/co ${cmd}`;
+
           let desc;
+
           if (!active.length) {
+
             desc = `${verb} senza filtri aggiuntivi (usa i valori predefiniti del server o della sessione).`;
+
           } else {
+
             const labels = active.map(f => f.label).join(", ");
+
             desc = cmd === "lookup"
+
               ? `Cerca nel registro filtrando per: ${labels}.`
+
               : `Applica un rollback filtrando per: ${labels} (consigliato verificare prima con #preview).`;
+
           }
+
           items.push({ cmd, kind: "strutturale", text: cmdStr, desc });
+
         }
+
       }
+
       return items;
+
     }
 
+ 
+
     function buildActions() {
+
       const items = [];
+
       for (const cmd of ["lookup", "rollback"]) {
+
         for (const [act, actDesc] of ACTIONS) {
+
           const text = `/co ${cmd} action: ${act} time: <tempo> radius:<raggio> include:<inclusioni> exclude:<esclusioni>`;
+
           const desc = cmd === "lookup"
+
             ? `Cerca nel registro ${actDesc} nell'intervallo e nell'area indicati, includendo ed escludendo i tipi specificati.`
+
             : `Annulla ${actDesc} nell'intervallo e nell'area indicati, rispettando inclusioni ed esclusioni.`;
+
           items.push({ cmd, kind: "azione", text, desc });
+
         }
+
       }
+
       return items;
+
     }
+
+ 
 
     const ALL = [...buildStructural(), ...buildActions()];
 
-    const genCmd = document.querySelector("#genCmd");
-    const genUser = document.querySelector("#genUser");
-    const genAction = document.querySelector("#genAction");
-    const genTime = document.querySelector("#genTime");
-    const genRadius = document.querySelector("#genRadius");
-    const genInclude = document.querySelector("#genInclude");
-    const genExclude = document.querySelector("#genExclude");
-    const genPreview = document.querySelector("#genPreview");
-    const genOutput = document.querySelector("#genOutput");
-    const genCopy = document.querySelector("#genCopy");
-    const genReset = document.querySelector("#genReset");
-
-    for (const [act, actDesc] of ACTIONS) {
-      const opt = document.createElement("option");
-      opt.value = act;
-      opt.textContent = `${act} — ${actDesc}`;
-      if (act === "-block") opt.selected = true;
-      genAction.append(opt);
-    }
-
-    function cleanParam(val) {
-      return val.trim().replace(/\s+/g, "");
-    }
-
-    function updateGenerator() {
-      const parts = [`/co ${genCmd.value}`];
-      const user = cleanParam(genUser.value);
-      const action = genAction.value;
-      const time = cleanParam(genTime.value);
-      const radius = cleanParam(genRadius.value);
-      const include = cleanParam(genInclude.value);
-      const exclude = cleanParam(genExclude.value);
-
-      if (user) parts.push(`user:${user}`);
-      if (action) parts.push(`action:${action}`);
-      if (time) parts.push(`time:${time}`);
-      if (radius) parts.push(`radius:${radius}`);
-      if (include) parts.push(`include:${include}`);
-      if (exclude) parts.push(`exclude:${exclude}`);
-      if (genPreview.checked) parts.push("#preview");
-
-      genOutput.textContent = parts.join(" ");
-    }
-
-    for (const el of [genCmd, genUser, genAction, genTime, genRadius, genInclude, genExclude, genPreview]) {
-      el.addEventListener("input", updateGenerator);
-      el.addEventListener("change", updateGenerator);
-    }
-
-    genCopy.addEventListener("click", () => copyText(genOutput.textContent, genOutput));
-    genReset.addEventListener("click", () => {
-      genCmd.value = "lookup";
-      genUser.value = "";
-      genAction.value = "";
-      genTime.value = "";
-      genRadius.value = "";
-      genInclude.value = "";
-      genExclude.value = "";
-      genPreview.checked = false;
-      updateGenerator();
-    });
-
-    updateGenerator();
+ 
 
     const search = document.querySelector("#search");
+
     const cmdFilter = document.querySelector("#cmdFilter");
+
     const kindFilter = document.querySelector("#kindFilter");
+
     const count = document.querySelector("#count");
+
     const listStr = document.querySelector("#list-strutturali");
+
     const listAct = document.querySelector("#list-azioni");
+
     const secStr = document.querySelector("#strutturali");
+
     const secAct = document.querySelector("#azioni");
+
     const toast = document.querySelector("#toast");
+
     let toastTimer = null;
 
+ 
+
     function showToast(msg) {
+
       toast.textContent = msg;
+
       toast.classList.add("show");
+
       clearTimeout(toastTimer);
+
       toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+
     }
+
+ 
 
     async function copyText(text, fallbackEl) {
+
       try {
+
         await navigator.clipboard.writeText(text);
+
         showToast("Copiato: " + text);
+
       } catch {
+
         const selection = window.getSelection();
+
         if (selection && fallbackEl) {
+
           const range = document.createRange();
+
           range.selectNodeContents(fallbackEl);
+
           selection.removeAllRanges();
+
           selection.addRange(range);
+
         }
+
         showToast("Copia automatica non disponibile. Copia manualmente: " + text);
+
       }
+
     }
 
+ 
+
     function makeRow(item) {
+
       const row = document.createElement("div");
+
       row.className = "row";
 
+ 
+
       const box = document.createElement("div");
+
       box.className = "cmd-box";
 
+ 
+
       const badge = document.createElement("span");
+
       badge.className = "badge";
+
       badge.textContent = item.kind === "strutturale" ? "Filtro" : "Azione";
 
+ 
+
       const code = document.createElement("code");
+
       code.textContent = item.text;
 
+ 
+
       const btn = document.createElement("button");
+
       btn.type = "button";
+
       btn.textContent = "Copia";
+
       btn.setAttribute("aria-label", "Copia " + item.text);
+
       btn.addEventListener("click", () => copyText(item.text, code));
+
+ 
 
       box.append(badge, code, btn);
 
+ 
+
       const desc = document.createElement("p");
+
       desc.className = "desc";
+
       desc.textContent = item.desc;
 
+ 
+
       row.append(box, desc);
+
       return row;
+
     }
+
+ 
 
     function render() {
+
       const terms = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+
       const matches = ALL.filter(item => {
+
         if (cmdFilter.value && item.cmd !== cmdFilter.value) return false;
+
         if (kindFilter.value && item.kind !== kindFilter.value) return false;
+
         if (!terms.length) return true;
+
         const hay = (item.text + " " + item.desc).toLowerCase();
+
         return terms.every(t => hay.includes(t));
+
       });
+
+ 
 
       const strMatches = matches.filter(i => i.kind === "strutturale");
+
       const actMatches = matches.filter(i => i.kind === "azione");
 
+ 
+
       listStr.replaceChildren(...strMatches.map(makeRow));
+
       listAct.replaceChildren(...actMatches.map(makeRow));
 
+ 
+
       secStr.hidden = strMatches.length === 0;
+
       secAct.hidden = actMatches.length === 0;
+
       listStr.hidden = strMatches.length === 0;
+
       listAct.hidden = actMatches.length === 0;
 
+ 
+
       count.textContent = matches.length
+
         ? `${matches.length} combinazioni mostrate su ${ALL.length} totali.`
+
         : "Nessuna combinazione corrisponde ai filtri.";
+
     }
 
+ 
+
     document.querySelectorAll("[data-copy]").forEach(btn => {
+
       btn.addEventListener("click", () => {
+
         const text = btn.getAttribute("data-copy");
+
         const code = btn.parentElement?.querySelector("code");
+
         copyText(text, code);
+
       });
+
     });
 
+ 
+
     search.addEventListener("input", render);
+
     cmdFilter.addEventListener("change", render);
+
     kindFilter.addEventListener("change", render);
+
     render();
+
   </script>
+
 </body>
+
 </html>
