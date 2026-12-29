@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CoreProtect | Generatore comandi</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0e1513;
+      --panel: #17221e;
+      --border: #35483f;
+      --text: #effcf5;
+      --muted: #bdd0c5;
+      --accent: #8df0af;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 1rem/1.6 system-ui, sans-serif;
+    }
+    .wrap { width: min(760px, 92vw); margin: 2.5rem auto; }
+    a { color: var(--accent); }
+    h1 { margin: .3rem 0 .5rem; font-size: clamp(1.8rem, 5vw, 2.6rem); }
+    .muted { color: var(--muted); }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: .85rem;
+      padding: 1.25rem;
+      display: grid;
+      gap: 1rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: .85rem;
+    }
+    label { display: grid; gap: .3rem; font-size: .92rem; }
+    input, select, button {
+      font: inherit;
+      color: var(--text);
+      background: #101a15;
+      border: 1px solid var(--border);
+      border-radius: .5rem;
+      padding: .6rem .75rem;
+    }
+    button { cursor: pointer; color: var(--accent); font-weight: 600; }
+    button:hover { background: #243a2e; }
+    .check {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      align-self: end;
+      padding: .6rem .75rem;
+      background: #101a15;
+      border: 1px solid var(--border);
+      border-radius: .5rem;
+      cursor: pointer;
+    }
+    .check input { width: auto; margin: 0; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+    .output {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .75rem;
+      align-items: center;
+      justify-content: space-between;
+      padding: .85rem 1rem;
+      background: #101a15;
+      border: 1px solid var(--accent);
+      border-radius: .65rem;
+    }
+    code { color: var(--accent); font-size: 1rem; overflow-wrap: anywhere; }
+    .actions { display: flex; gap: .5rem; }
+    .status { min-height: 1.4rem; color: var(--accent); font-size: .9rem; margin: .5rem 0 0; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <nav><a href="index.html">← Torna ai comandi principali</a></nav>
+    <h1>Generatore comandi CoreProtect</h1>
+    <p class="muted">Compila solo quello che ti serve e copia il comando pronto per Minecraft.</p>
+
+    <section class="card">
+      <div class="preset-row">
+        <span class="muted">Preset rapido:</span>
+        <button type="button" id="presetBreak">Player ha rotto blocchi</button>
+        <button type="button" id="presetChest">Controlla bauli</button>
+        <button type="button" id="presetRollback">Rollback in anteprima</button>
+      </div>
+
+      <div class="grid">
+        <label>Comando
+          <select id="cmd">
+            <option value="lookup">/co lookup</option>
+            <option value="rollback">/co rollback</option>
+            <option value="restore">/co restore</option>
+          </select>
+        </label>
+
+        <label>Giocatore (user:)
+          <input id="user" type="text" placeholder="Es. Alex">
+        </label>
+
+        <label>Azione (action:)
+          <select id="action">
+            <option value="">Qualsiasi</option>
+            <option value="-block" selected>-block (blocchi rotti)</option>
+            <option value="+block">+block (blocchi piazzati)</option>
+            <option value="block">block (rotti o piazzati)</option>
+            <option value="container">container (bauli/contenitori)</option>
+            <option value="-container">-container (prelievi bauli)</option>
+            <option value="+container">+container (depositi bauli)</option>
+            <option value="kill">kill (uccisioni)</option>
+            <option value="command">command (comandi)</option>
+            <option value="session">session (accessi/uscite)</option>
+          </select>
+        </label>
+
+        <label>Tempo (time:)
+          <input id="time" type="text" placeholder="Es. 1h, 30m, 2d">
+        </label>
+
+        <label>Raggio (radius:)
+          <input id="radius" type="text" placeholder="Es. 15, #global">
+        </label>
+
+        <label class="check">
+          <input id="preview" type="checkbox">
+          <span>Aggiungi #preview</span>
+        </label>
+      </div>
+
+      <div class="output">
+        <code id="result">/co lookup action:-block</code>
+        <div class="actions">
+          <button type="button" id="copy">Copia</button>
+          <button type="button" id="reset">Pulisci</button>
+        </div>
+      </div>
+      <p id="status" class="status" role="status"></p>
+    </section>
+  </main>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const fields = ["cmd", "user", "action", "time", "radius", "preview"];
+
+    function clean(val) {
+      return val.trim().replace(/\s+/g, "");
+    }
+
+    function update() {
+      const parts = [`/co ${$("cmd").value}`];
+      const user = clean($("user").value);
+      const action = $("action").value;
+      const time = clean($("time").value);
+      const radius = clean($("radius").value);
+
+      if (user) parts.push(`user:${user}`);
+      if (action) parts.push(`action:${action}`);
+      if (time) parts.push(`time:${time}`);
+      if (radius) parts.push(`radius:${radius}`);
+      if ($("preview").checked) parts.push("#preview");
+
+      $("result").textContent = parts.join(" ");
+    }
+
+    fields.forEach(id => {
+      $(id).addEventListener("input", update);
+      $(id).addEventListener("change", update);
+    });
+
+    $("presetBreak").addEventListener("click", () => {
+      $("cmd").value = "lookup";
+      $("action").value = "-block";
+      $("time").value = "1h";
+      $("radius").value = "15";
+      $("preview").checked = false;
+      $("user").focus();
+      update();
+    });
+
+    $("presetChest").addEventListener("click", () => {
+      $("cmd").value = "lookup";
+      $("action").value = "container";
+      $("time").value = "24h";
+      $("radius").value = "10";
+      $("preview").checked = false;
+      update();
+    });
+
+    $("presetRollback").addEventListener("click", () => {
+      $("cmd").value = "rollback";
+      $("action").value = "-block";
+      $("time").value = "1h";
+      $("radius").value = "15";
+      $("preview").checked = true;
+      $("user").focus();
+      update();
+    });
+
+    $("copy").addEventListener("click", async () => {
+      const text = $("result").textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        $("status").textContent = `Copiato: ${text}`;
+      } catch {
+        $("status").textContent = "Copia automatica non disponibile, copialo a mano.";
+      }
+    });
+
+    $("reset").addEventListener("click", () => {
+      $("cmd").value = "lookup";
+      $("user").value = "";
+      $("action").value = "";
+      $("time").value = "";
+      $("radius").value = "";
+      $("preview").checked = false;
+      $("status").textContent = "";
+      update();
+    });
+
+    update();
+  </script>
+</body>
+</html>
